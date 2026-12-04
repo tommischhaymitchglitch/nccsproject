@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>크리스마스 카드</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242a24;
+      --muted: #85877f;
+      --canvas: #f5f2eb;
+      --line: #e7e4dc;
+      --green: #395c4b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: ui-rounded, "Avenir Next", "Segoe UI", "Noto Sans KR", sans-serif;
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e8e5de;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+    .brand-mark { color: #b46a57; font-size: 17px; }
+    .brand-name { font-family: Georgia, serif; font-weight: 700; font-size: 18px; letter-spacing: -.5px; }
+    .language {
+      border: 1px solid var(--line); border-radius: 8px; background: transparent;
+      padding: 8px 10px; color: #565a53; font-size: 12px;
+      outline-color: #dfab9f;
+    }
+    .workspace {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(310px, .75fr);
+      gap: clamp(28px, 5vw, 72px); align-items: center; padding: 34px 0 48px;
+    }
+    .preview-panel { display: flex; justify-content: center; min-width: 0; }
+    .card { display: block; width: min(100%, 560px); height: auto; filter: drop-shadow(0 22px 35px rgba(48,49,39,.14)); }
+    .panel { padding: 8px 0; }
+    .field { margin-top: 23px; }
+    .field label, .field-title { display: block; font-size: 12px; font-weight: 650; margin-bottom: 9px; color: #62675f; }
+    .text-input, textarea {
+      width: 100%; border: 1px solid #e4e3dc; background: rgba(255,255,255,.62); border-radius: 9px;
+      padding: 12px 13px; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .text-input:focus, textarea:focus { border-color: #78907e; box-shadow: 0 0 0 3px rgba(57,92,75,.09); }
+    textarea { min-height: 105px; resize: vertical; line-height: 1.65; }
+    .two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 8px; }
+    .field-heading > label { margin: 0; }
+    .show-on-card { display: inline-flex; align-items: center; gap: 4px; color: #777c74; font-size: 10px; white-space: nowrap; }
+    .show-on-card input { width: 13px; height: 13px; margin: 0; accent-color: var(--green); }
+    .theme-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .theme {
+      border: 1px solid #e2e1d9; background: rgba(255,255,255,.48); border-radius: 9px; padding: 9px 8px;
+      color: #6b7068; font-size: 11px; transition: .18s ease;
+    }
+    .theme:hover { border-color: #a5b1a3; }
+    .theme.active { border-color: #456b55; box-shadow: inset 0 0 0 1px #456b55; color: #345742; background: #f4f7f1; }
+    .theme-art { display: block; width: 100%; height: 49px; margin-bottom: 7px; border-radius: 5px; }
+    .font-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .font-option {
+      min-height: 74px; border: 1px solid #e2e1d9; border-radius: 9px; background: rgba(255,255,255,.48);
+      color: #6b7068; padding: 8px 5px; transition: .18s ease;
+    }
+    .font-option:hover { border-color: #a5b1a3; }
+    .font-option.active { border-color: #456b55; box-shadow: inset 0 0 0 1px #456b55; color: #345742; background: #f4f7f1; }
+    .font-sample { display: block; margin-bottom: 5px; font-size: 21px; line-height: 1; color: #405b48; }
+    .font-sample.classic { font-family: Georgia, "Noto Serif KR", serif; }
+    .font-sample.round { font-family: "Trebuchet MS", "Noto Sans KR", sans-serif; font-weight: 700; }
+    .font-sample.hand { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", "Noto Serif KR", cursive; font-style: italic; }
+    .font-name { font-size: 10px; }
+    .card-actions { display: grid; grid-template-columns: 1.15fr .85fr; gap: 9px; margin-top: 21px; }
+    .action {
+      display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 9px;
+      min-height: 46px; font-size: 12px; font-weight: 650; transition: transform .18s, background .18s;
+    }
+    .action:hover { transform: translateY(-1px); }
+    .download { border: 0; background: var(--green); color: white; }
+    .share { border: 1px solid #dcded6; background: transparent; color: #46564a; }
+    .copy { border: 0; background: transparent; color: #81857e; width: 100%; min-height: 34px; font-size: 11px; }
+    .toast { min-height: 16px; margin: 9px 0 0; color: var(--green); font-size: 11px; }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 560px); }
+      header { height: 62px; }
+      .workspace { grid-template-columns: 1fr; gap: 24px; padding: 18px 0 32px; }
+      .preview-panel { order: 0; }
+      .panel { order: 1; }
+      .card { width: min(100%, 430px); }
+      .field { margin-top: 18px; }
+    }
+    @media (max-width: 390px) {
+      .page { width: calc(100% - 22px); }
+      .theme { padding-inline: 5px; font-size: 10px; }
+      .card-actions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="#" aria-label="Christmas card home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-name" data-i18n="brandName">크리스마스 카드</span>
+      </a>
+      <select class="language" id="language" aria-label="Language">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="zh">简体中文</option>
+      </select>
+    </header>
+
+    <main>
+      <section class="workspace" aria-label="Card maker">
+        <div class="preview-panel">
+          <canvas class="card" id="card" width="1200" height="1200" role="img"></canvas>
+        </div>
+        <div class="panel">
+          <div class="field">
+            <span class="field-title" data-i18n="chooseDesign">마음에 드는 디자인</span>
+            <div class="theme-list" role="group" aria-label="Card design">
+              <button class="theme active" type="button" data-theme="tree" aria-pressed="true">
+                <svg class="theme-art" viewBox="0 0 120 50" aria-hidden="true"><rect width="120" height="50" rx="5" fill="#e8ece1"/><path d="M60 7 44 26h8L39 39h42L68 26h8z" fill="#526f58"/><path d="M57 39h6v6h-6z" fill="#9e755c"/><circle cx="60" cy="12" r="2" fill="#d4ae68"/><circle cx="50" cy="29" r="2" fill="#c77768"/><circle cx="68" cy="32" r="2" fill="#d6b66e"/></svg><span data-i18n="themeTree">포근한 트리</span>
+              </button>
+              <button class="theme" type="button" data-theme="snow" aria-pressed="false">
+                <svg class="theme-art" viewBox="0 0 120 50" aria-hidden="true"><rect width="120" height="50" rx="5" fill="#e7edf0"/><circle cx="84" cy="15" r="8" fill="#e4c47f"/><path d="M0 39q24-18 50 0t70-1v12H0z" fill="#fff"/><path d="M35 35 45 19l10 16zM43 32l10-17 10 20z" fill="#78918c"/><circle cx="94" cy="35" r="8" fill="#fff" stroke="#91a5a9"/><circle cx="94" cy="24" r="5" fill="#fff" stroke="#91a5a9"/><path d="M89 19h10v-6h-8zM89 18h12" fill="#526c70"/><circle cx="92" cy="23" r="1" fill="#3d5667"/><circle cx="96" cy="23" r="1" fill="#3d5667"/></svg><span data-i18n="themeSnow">눈사람</span>
+              </button>
+              <button class="theme" type="button" data-theme="heart" aria-pressed="false">
+                <svg class="theme-art" viewBox="0 0 120 50" aria-hidden="true"><rect width="120" height="50" rx="5" fill="#f3e7e4"/><path d="M60 40 39 21C24 7 47 0 60 15 73 0 96 7 81 21Z" fill="#c47b79"/><path d="M60 35V17" stroke="#e9c88d" stroke-width="1.5"/><path d="M49 25q-8-7-10-12M70 25q8-7 11-12" fill="none" stroke="#788b70" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="12" r="2" fill="#8da080"/><circle cx="77" cy="12" r="2" fill="#8da080"/></svg><span data-i18n="themeHeart">다정한 하트</span>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-title" data-i18n="fontChoose">글꼴 선택</span>
+            <div class="font-list" role="group" aria-label="Font style">
+              <button class="font-option active" type="button" data-font="classic" aria-pressed="true">
+                <span class="font-sample classic" aria-hidden="true">Aa 가</span><span class="font-name" data-i18n="fontClassic">클래식</span>
+              </button>
+              <button class="font-option" type="button" data-font="round" aria-pressed="false">
+                <span class="font-sample round" aria-hidden="true">Aa 가</span><span class="font-name" data-i18n="fontRound">동글동글</span>
+              </button>
+              <button class="font-option" type="button" data-font="hand" aria-pressed="false">
+                <span class="font-sample hand" aria-hidden="true">Aa 가</span><span class="font-name" data-i18n="fontHand">손글씨</span>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="message" data-i18n="messageLabel">카드에 적을 말</label>
+            <textarea id="message" maxlength="180"></textarea>
+          </div>
+          <div class="field two-fields">
+            <div>
+              <div class="field-heading">
+                <label for="recipient" data-i18n="toLabel">받는 사람</label>
+                <label class="show-on-card"><input id="includeRecipient" type="checkbox" checked><span data-i18n="showOnCard">카드에 표시</span></label>
+              </div>
+              <input class="text-input" id="recipient" maxlength="30" autocomplete="off">
+            </div>
+            <div>
+              <div class="field-heading">
+                <label for="sender" data-i18n="fromLabel">보내는 사람</label>
+                <label class="show-on-card"><input id="includeSender" type="checkbox" checked><span data-i18n="showOnCard">카드에 표시</span></label>
+              </div>
+              <input class="text-input" id="sender" maxlength="30" autocomplete="off">
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="action download" id="downloadButton" type="button"><span aria-hidden="true">↓</span><span data-i18n="downloadButton">사진으로 저장</span></button>
+            <button class="action share" id="shareButton" type="button"><span data-i18n="shareButton">공유하기</span></button>
+          </div>
+          <button class="action copy" id="copyButton" type="button" data-i18n="copyButton">링크 복사</button>
+          <p class="toast" id="toast" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const translations = {
+      ko: {
+        brandName: "크리스마스 카드", chooseDesign: "마음에 드는 디자인", fontChoose: "글꼴 선택", fontClassic: "클래식", fontRound: "동글동글", fontHand: "손글씨",
+        themeTree: "포근한 트리", themeSnow: "눈사람", themeHeart: "다정한 하트",
+        messageLabel: "카드에 적을 말", toLabel: "받는 사람", recipientPrefix: "To.", fromLabel: "보내는 사람", showOnCard: "카드에 표시", cardTitle: "Merry Christmas",
+        defaultMessage: "반짝이는 트리처럼\\n너의 하루도 환하게 빛나길!\\n따뜻하고 행복한 연말 보내 ♡",
+        defaultRecipient: "소중한 사람", defaultSender: "너를 생각하며", downloadButton: "사진으로 저장", shareButton: "공유하기", copyButton: "링크 복사",
+        copied: "카드 링크를 복사했어요!", downloadError: "이미지를 저장하지 못했어요. 다시 시도해 주세요.",
+        shareTitle: "크리스마스 카드가 도착했어요!", shareText: "너를 위해 만든 카드야 ♡", copyFail: "링크 복사에 실패했어요. 주소창의 링크를 복사해 주세요."
+      },
+      en: {
+        brandName: "Christmas Card", chooseDesign: "Choose a design", fontChoose: "Choose a font", fontClassic: "Classic", fontRound: "Rounded", fontHand: "Handwritten",
+        themeTree: "Cozy tree", themeSnow: "Snowman", themeHeart: "Warm heart",
+        messageLabel: "Your message", toLabel: "To", recipientPrefix: "To.", fromLabel: "From", showOnCard: "Show on card", cardTitle: "Merry Christmas",
+        defaultMessage: "May your days shine as bright\\nas the Christmas tree!\\nWishing you a warm, happy holiday ♡",
+        defaultRecipient: "Someone special", defaultSender: "Thinking of you", downloadButton: "Save image", shareButton: "Share", copyButton: "Copy link",
+        copied: "Your card link is copied!", downloadError: "Couldn't save the image. Please try again.",
+        shareTitle: "A Christmas card for you!", shareText: "I made this just for you ♡", copyFail: "Couldn't copy the link. Please copy it from your address bar."
+      },
+      ja: {
+        brandName: "クリスマスカード", chooseDesign: "好きなデザイン", fontChoose: "フォントを選ぶ", fontClassic: "クラシック", fontRound: "丸ゴシック", fontHand: "手書き風",
+        themeTree: "ほっこりツリー", themeSnow: "ゆきだるま", themeHeart: "やさしいハート",
+        messageLabel: "カードのメッセージ", toLabel: "宛先", recipientPrefix: "To.", fromLabel: "贈り主", showOnCard: "カードに表示", cardTitle: "Merry Christmas",
+        defaultMessage: "ツリーの光のように\\nあなたの毎日が輝きますように！\\nあたたかく幸せな年末を♡",
+        defaultRecipient: "大切な人へ", defaultSender: "あなたを想って", downloadButton: "画像を保存", shareButton: "シェア", copyButton: "リンクをコピー",
+        copied: "カードのリンクをコピーしました！", downloadError: "画像を保存できませんでした。もう一度お試しください。",
+        shareTitle: "クリスマスカードが届きました！", shareText: "あなたのために作ったカードだよ ♡", copyFail: "コピーできませんでした。アドレスバーからコピーしてください。"
+      },
+      es: {
+        brandName: "Tarjeta de Navidad", chooseDesign: "Elige un diseño", fontChoose: "Elige una fuente", fontClassic: "Clásica", fontRound: "Redondeada", fontHand: "Manuscrita",
+        themeTree: "Árbol acogedor", themeSnow: "Muñeco de nieve", themeHeart: "Corazón tierno",
+        messageLabel: "Tu mensaje", toLabel: "Para", recipientPrefix: "To.", fromLabel: "De", showOnCard: "Mostrar", cardTitle: "Merry Christmas",
+        defaultMessage: "¡Que tus días brillen\\ntanto como el árbol de Navidad!\\nTe deseo unas fiestas muy felices ♡",
+        defaultRecipient: "Alguien especial", defaultSender: "Con cariño", downloadButton: "Guardar imagen", shareButton: "Compartir", copyButton: "Copiar enlace",
+        copied: "¡Enlace copiado!", downloadError: "No se pudo guardar la imagen. Inténtalo de nuevo.",
+        shareTitle: "¡Una tarjeta de Navidad para ti!", shareText: "Hice esta tarjeta para ti ♡", copyFail: "No se pudo copiar. Copia el enlace desde la barra de direcciones."
+      },
+      fr: {
+        brandName: "Carte de Noël", chooseDesign: "Choisissez un décor", fontChoose: "Choisissez une police", fontClassic: "Classique", fontRound: "Arrondie", fontHand: "Manuscrite",
+        themeTree: "Sapin douillet", themeSnow: "Bonhomme de neige", themeHeart: "Cœur tendre",
+        messageLabel: "Votre message", toLabel: "Pour", recipientPrefix: "To.", fromLabel: "De", showOnCard: "Afficher", cardTitle: "Merry Christmas",
+        defaultMessage: "Que tes journées brillent\\nautant que le sapin de Noël !\\nJe te souhaite de belles fêtes ♡",
+        defaultRecipient: "Une personne chère", defaultSender: "Avec affection", downloadButton: "Enregistrer l’image", shareButton: "Partager", copyButton: "Copier le lien",
+        copied: "Lien de la carte copié !", downloadError: "Impossible d’enregistrer l’image. Réessayez.",
+        shareTitle: "Une carte de Noël pour toi !", shareText: "J'ai créé cette carte pour toi ♡", copyFail: "Copie impossible. Copiez le lien depuis la barre d'adresse."
+      },
+      zh: {
+        brandName: "圣诞贺卡", chooseDesign: "挑选喜欢的设计", fontChoose: "选择字体", fontClassic: "经典", fontRound: "圆润", fontHand: "手写",
+        themeTree: "温暖圣诞树", themeSnow: "雪人", themeHeart: "暖心爱心",
+        messageLabel: "写下祝福", toLabel: "送给", recipientPrefix: "To.", fromLabel: "来自", showOnCard: "显示在卡片", cardTitle: "Merry Christmas",
+        defaultMessage: "愿你的每一天都像圣诞树\\n一样闪闪发光！\\n祝你度过温暖快乐的年末 ♡",
+        defaultRecipient: "最重要的人", defaultSender: "想念你的我", downloadButton: "保存图片", shareButton: "分享", copyButton: "复制链接",
+        copied: "卡片链接已复制！", downloadError: "图片保存失败，请重试。",
+        shareTitle: "送你一张圣诞卡片！", shareText: "这是我专门为你制作的 ♡", copyFail: "复制失败，请从地址栏复制链接。"
+      }
+    };
+
+    const elements = {
+      language: document.getElementById("language"),
+      message: document.getElementById("message"),
+      recipient: document.getElementById("recipient"),
+      sender: document.getElementById("sender"),
+      includeRecipient: document.getElementById("includeRecipient"),
+      includeSender: document.getElementById("includeSender"),
+      card: document.getElementById("card"),
+      toast: document.getElementById("toast")
+    };
+
+    const context = elements.card.getContext("2d");
+    const width = elements.card.width;
+    const height = elements.card.height;
+    let language = "ko";
+    let theme = "tree";
+    let fontStyle = "classic";
+    let toastTimer;
+    const fontFamilies = {
+      classic: 'Georgia, "Noto Serif KR", "Songti SC", serif',
+      round: '"Trebuchet MS", "Noto Sans KR", "PingFang SC", sans-serif',
+      hand: '"Segoe Print", "Bradley Hand", "Comic Sans MS", "Noto Serif KR", cursive'
+    };
+
+    function fontString(size, weight = 400, italic = false) {
+      return `${italic ? "italic " : ""}${weight} ${size}px ${fontFamilies[fontStyle]}`;
+    }
+
+    function currentText(key) {
+      return translations[language][key];
+    }
+
+    function cardMessage() {
+      return elements.message.value || currentText("defaultMessage").replaceAll("\\n", "\n");
+    }
+
+    function roundedRect(x, y, w, h, radius) {
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + w, y, x + w, y + h, radius);
+      context.arcTo(x + w, y + h, x, y + h, radius);
+      context.arcTo(x, y + h, x, y, radius);
+      context.arcTo(x, y, x + w, y, radius);
+      context.closePath();
+    }
+
+    function drawStar(x, y, outer, inner, color) {
+      context.beginPath();
+      for (let point = 0; point < 10; point++) {
+        const radius = point % 2 === 0 ? outer : inner;
+        const angle = -Math.PI / 2 + point * Math.PI / 5;
+        const px = x + Math.cos(angle) * radius;
+        const py = y + Math.sin(angle) * radius;
+        if (point === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      }
+      context.closePath();
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    function goldFoilGradient(x1, y1, x2, y2) {
+      const foil = context.createLinearGradient(x1, y1, x2, y2);
+      foil.addColorStop(0, "#9f7028");
+      foil.addColorStop(.2, "#f5dda0");
+      foil.addColorStop(.38, "#c29443");
+      foil.addColorStop(.53, "#fff3c8");
+      foil.addColorStop(.72, "#d0a956");
+      foil.addColorStop(1, "#9f7028");
+      return foil;
+    }
+
+    function drawFrameSprig(x, y, flipX, flipY) {
+      context.save();
+      context.translate(x, y);
+      context.scale(flipX, flipY);
+      context.beginPath();
+      context.moveTo(0, 42);
+      context.quadraticCurveTo(34, 36, 76, 2);
+      context.strokeStyle = goldFoilGradient(0, 0, 76, 42);
+      context.lineWidth = 2.5;
+      context.stroke();
+      [
+        [16, 38, -.7], [32, 34, .6], [45, 24, -.7], [60, 16, .55]
+      ].forEach(([leafX, leafY, rotation]) => {
+        context.beginPath();
+        context.ellipse(leafX, leafY, 12, 5, rotation, 0, Math.PI * 2);
+        context.fillStyle = goldFoilGradient(leafX - 12, leafY - 5, leafX + 12, leafY + 5);
+        context.fill();
+      });
+      [[66, 12], [72, 7], [61, 20]].forEach(([berryX, berryY]) => {
+        context.beginPath();
+        context.arc(berryX, berryY, 3.5, 0, Math.PI * 2);
+        context.fillStyle = goldFoilGradient(berryX - 4, berryY - 4, berryX + 4, berryY + 4);
+        context.fill();
+        context.beginPath();
+        context.arc(berryX - 1, berryY - 1, 1, 0, Math.PI * 2);
+        context.fillStyle = "#fff4d1";
+        context.fill();
+      });
+      context.restore();
+    }
+
+    function drawTree(cx, top, colors) {
+      context.fillStyle = colors.trunk;
+      roundedRect(cx - 29, top + 350, 58, 110, 9);
+      context.fill();
+      const tiers = [
+        { y: top + 82, half: 126, drop: 128 },
+        { y: top + 158, half: 174, drop: 142 },
+        { y: top + 248, half: 222, drop: 146 }
+      ];
+      tiers.forEach(({ y, half, drop }, index) => {
+        context.beginPath();
+        context.moveTo(cx, y);
+        context.bezierCurveTo(cx - half * .3, y + 28, cx - half * .42, y + drop * .42, cx - half, y + drop * .78);
+        context.quadraticCurveTo(cx - half * .63, y + drop * .93, cx, y + drop);
+        context.quadraticCurveTo(cx + half * .63, y + drop * .93, cx + half, y + drop * .78);
+        context.bezierCurveTo(cx + half * .42, y + drop * .42, cx + half * .3, y + 28, cx, y);
+        context.closePath();
+        context.fillStyle = index % 2 === 0 ? colors.leaf : colors.leafLight;
+        context.fill();
+        context.strokeStyle = "rgba(255,255,255,.2)";
+        context.lineWidth = 3;
+        context.stroke();
+      });
+      drawStar(cx, top + 51, 36, 16, colors.gold);
+      [
+        [-95, 231, colors.berry], [75, 265, colors.gold], [8, 309, colors.berry],
+        [-44, 377, colors.gold], [137, 396, colors.berry], [-142, 404, colors.gold]
+      ].forEach(([dx, dy, color], index) => {
+        const x = cx + dx;
+        const y = top + dy;
+        context.beginPath();
+        context.arc(x, y, index % 2 === 0 ? 13 : 10, 0, Math.PI * 2);
+        context.fillStyle = color;
+        context.fill();
+        context.beginPath();
+        context.arc(x - 4, y - 4, 3, 0, Math.PI * 2);
+        context.fillStyle = "rgba(255,255,255,.65)";
+        context.fill();
+      });
+    }
+
+    function drawSnowScene(cx, colors) {
+      context.beginPath();
+      context.arc(cx + 114, 366, 72, 0, Math.PI * 2);
+      context.fillStyle = colors.gold;
+      context.fill();
+      for (let index = 0; index < 3; index++) {
+        const x = cx - 180 + index * 180;
+        const base = 716 - (index % 2) * 55;
+        const size = 145 + (index % 2) * 48;
+        context.beginPath();
+        context.moveTo(x, base - size);
+        context.lineTo(x - size * .5, base);
+        context.lineTo(x + size * .5, base);
+        context.closePath();
+        context.fillStyle = index === 1 ? colors.leaf : colors.leafLight;
+        context.fill();
+        context.fillStyle = colors.trunk;
+        context.fillRect(x - 8, base - 4, 16, 43);
+      }
+      context.beginPath();
+      context.moveTo(180, 732);
+      context.quadraticCurveTo(420, 660, 610, 742);
+      context.quadraticCurveTo(865, 650, 1020, 734);
+      context.lineTo(1020, 780);
+      context.lineTo(180, 780);
+      context.closePath();
+      context.fillStyle = colors.snow;
+      context.fill();
+
+      const snowmanX = cx + 205;
+      const base = 720;
+      context.lineCap = "round";
+      context.strokeStyle = colors.trunk;
+      context.lineWidth = 12;
+      context.beginPath();
+      context.moveTo(snowmanX - 56, base - 158);
+      context.lineTo(snowmanX - 112, base - 205);
+      context.moveTo(snowmanX + 56, base - 158);
+      context.lineTo(snowmanX + 112, base - 205);
+      context.stroke();
+
+      context.beginPath();
+      context.arc(snowmanX, base - 75, 78, 0, Math.PI * 2);
+      context.arc(snowmanX, base - 194, 54, 0, Math.PI * 2);
+      context.fillStyle = "#fffefa";
+      context.fill();
+      context.strokeStyle = "rgba(91, 120, 132, .35)";
+      context.lineWidth = 4;
+      context.stroke();
+
+      context.fillStyle = colors.leaf;
+      context.fillRect(snowmanX - 42, base - 270, 84, 66);
+      context.fillRect(snowmanX - 60, base - 210, 120, 12);
+      context.fillStyle = colors.berry;
+      context.fillRect(snowmanX - 42, base - 216, 84, 12);
+
+      context.strokeStyle = colors.berry;
+      context.lineWidth = 21;
+      context.beginPath();
+      context.moveTo(snowmanX - 50, base - 145);
+      context.quadraticCurveTo(snowmanX, base - 125, snowmanX + 54, base - 145);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(snowmanX + 35, base - 144);
+      context.lineTo(snowmanX + 52, base - 87);
+      context.stroke();
+      context.fillStyle = colors.gold;
+      [-80, -45, -10].forEach((offset) => {
+        context.beginPath();
+        context.arc(snowmanX, base + offset, 7, 0, Math.PI * 2);
+        context.fill();
+      });
+
+      context.fillStyle = colors.ink;
+      [-19, 19].forEach((offset) => {
+        context.beginPath();
+        context.arc(snowmanX + offset, base - 201, 5, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.fillStyle = "#d78e76";
+      [-34, 34].forEach((offset) => {
+        context.beginPath();
+        context.arc(snowmanX + offset, base - 183, 8, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.beginPath();
+      context.moveTo(snowmanX + 2, base - 190);
+      context.lineTo(snowmanX + 37, base - 180);
+      context.lineTo(snowmanX + 3, base - 172);
+      context.closePath();
+      context.fillStyle = colors.gold;
+      context.fill();
+      context.beginPath();
+      context.arc(snowmanX - 5, base - 174, 2.5, 0, Math.PI * 2);
+      context.arc(snowmanX + 4, base - 170, 2.5, 0, Math.PI * 2);
+      context.arc(snowmanX + 13, base - 173, 2.5, 0, Math.PI * 2);
+      context.fillStyle = colors.muted;
+      context.fill();
+    }
+
+    function drawHeart(cx, colors) {
+      context.save();
+      context.strokeStyle = colors.gold;
+      context.lineWidth = 5;
+      context.beginPath();
+      context.moveTo(cx, 196);
+      context.lineTo(cx, 264);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(cx - 2, 252);
+      context.bezierCurveTo(cx - 63, 209, cx - 72, 283, cx - 4, 277);
+      context.bezierCurveTo(cx + 61, 209, cx + 72, 283, cx + 4, 277);
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(cx, 671);
+      context.bezierCurveTo(cx - 53, 620, cx - 235, 504, cx - 235, 370);
+      context.bezierCurveTo(cx - 235, 229, cx - 63, 216, cx, 327);
+      context.bezierCurveTo(cx + 63, 216, cx + 235, 229, cx + 235, 370);
+      context.bezierCurveTo(cx + 235, 504, cx + 53, 620, cx, 671);
+      context.closePath();
+      const heartFill = context.createLinearGradient(cx - 200, 245, cx + 185, 660);
+      heartFill.addColorStop(0, colors.heartLight);
+      heartFill.addColorStop(.52, colors.heart);
+      heartFill.addColorStop(1, colors.heartDark);
+      context.shadowColor = "rgba(102, 59, 60, .18)";
+      context.shadowBlur = 28;
+      context.shadowOffsetY = 15;
+      context.fillStyle = heartFill;
+      context.fill();
+      context.shadowColor = "transparent";
+      context.shadowBlur = 0;
+      context.shadowOffsetY = 0;
+      context.strokeStyle = "rgba(255,255,255,.62)";
+      context.lineWidth = 5;
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(cx - 164, 335);
+      context.bezierCurveTo(cx - 154, 266, cx - 78, 258, cx - 40, 295);
+      context.strokeStyle = "rgba(255,255,255,.42)";
+      context.lineWidth = 13;
+      context.lineCap = "round";
+      context.stroke();
+      drawStar(cx, 419, 29, 13, colors.gold);
+      context.beginPath();
+      context.arc(cx - 88, 444, 8, 0, Math.PI * 2);
+      context.arc(cx + 89, 444, 8, 0, Math.PI * 2);
+      context.fillStyle = "rgba(255,245,226,.82)";
+      context.fill();
+      context.restore();
+    }
+
+    function wrapMessage(text, maxWidth, fontSize) {
+      context.font = fontString(fontSize);
+      const lines = [];
+      const normalized = text.replace(/\r\n?/gu, "\n").trim();
+      if (!normalized) return lines;
+      let paragraphs = normalized.split("\n");
+      if (paragraphs.length > 6) paragraphs = [paragraphs.join(" ")];
+
+      paragraphs.forEach((paragraph) => {
+        if (!paragraph.trim()) {
+          lines.push("");
+          return;
+        }
+        let line = "";
+        paragraph.trim().split(/\s+/u).forEach((word) => {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && context.measureText(candidate).width <= maxWidth) {
+            line = candidate;
+            return;
+          }
+          if (line) {
+            lines.push(line);
+            line = "";
+          }
+          for (const character of word) {
+            if (line && context.measureText(line + character).width > maxWidth) {
+              lines.push(line);
+              line = character;
+            } else {
+              line += character;
+            }
+          }
+        });
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    function renderCard() {
+      const palettes = {
+        tree: {
+          paper: ["#f0f0e7", "#faf8ef", "#e7ece2"], ink: "#344b3b", muted: "#657565",
+          leaf: "#425f4c", leafLight: "#58745b", trunk: "#8f7356", gold: "#d1ad68",
+          berry: "#b76f64", snow: "#fbfaf5", frame: "#80927b", recipient: "#4f7458"
+        },
+        snow: {
+          paper: ["#e8eef0", "#f7f8f5", "#e1e9ed"], ink: "#3d5667", muted: "#667c89",
+          leaf: "#526c70", leafLight: "#7f9695", trunk: "#8f7662", gold: "#d4b979",
+          berry: "#a96868", snow: "#fcfcfa", frame: "#8196a0", recipient: "#537789"
+        },
+        heart: {
+          paper: ["#f2e7e4", "#fcf7f2", "#eee1db"], ink: "#654947", muted: "#896c68",
+          leaf: "#74866e", leafLight: "#91a087", trunk: "#8f7356", gold: "#cfad70",
+          berry: "#b36b5d", snow: "#fbf8ef",
+          frame: "#b98c84", recipient: "#a35364", heart: "#bd7779", heartLight: "#d99b94", heartDark: "#a75e67"
+        }
+      };
+      const colors = palettes[theme];
+      context.clearRect(0, 0, width, height);
+      const background = context.createLinearGradient(0, 0, width, height);
+      background.addColorStop(0, colors.paper[0]);
+      background.addColorStop(.52, colors.paper[1]);
+      background.addColorStop(1, colors.paper[2]);
+      context.fillStyle = background;
+      context.fillRect(0, 0, width, height);
+
+      roundedRect(48, 48, width - 96, height - 96, 28);
+      context.strokeStyle = goldFoilGradient(48, 48, width - 48, height - 48);
+      context.globalAlpha = .92;
+      context.lineWidth = 3;
+      context.stroke();
+      roundedRect(63, 63, width - 126, height - 126, 22);
+      context.strokeStyle = goldFoilGradient(63, 63, width - 63, height - 63);
+      context.globalAlpha = .58;
+      context.lineWidth = 1.5;
+      context.stroke();
+      context.globalAlpha = 1;
+
+      drawFrameSprig(81, 81, 1, 1);
+      drawFrameSprig(width - 81, 81, -1, 1);
+      drawFrameSprig(81, height - 81, 1, -1);
+      drawFrameSprig(width - 81, height - 81, -1, -1);
+      drawStar(width / 2, 83, 8, 3.5, goldFoilGradient(592, 75, 608, 91));
+      drawStar(width / 2, height - 83, 8, 3.5, goldFoilGradient(592, height - 91, 608, height - 75));
+
+      for (let index = 0; index < 68; index++) {
+        const x = 95 + ((index * 197 + 67) % 1010);
+        const y = 105 + ((index * 307 + 119) % 990);
+        const radius = index % 9 === 0 ? 3 : 1.7;
+        context.beginPath();
+        context.arc(x, y, radius, 0, Math.PI * 2);
+        context.fillStyle = index % 4 === 0 ? colors.gold : "#ffffff";
+        context.globalAlpha = index % 4 === 0 ? .42 : .58;
+        context.fill();
+      }
+      context.globalAlpha = 1;
+
+      context.save();
+      context.translate(600, 130);
+      context.scale(.85, .85);
+      context.translate(-600, -220);
+      if (theme === "tree") drawTree(600, 220, colors);
+      if (theme === "snow") drawSnowScene(600, colors);
+      if (theme === "heart") drawHeart(600, colors);
+      drawStar(177, 374, 13, 5, colors.gold);
+      drawStar(1015, 475, 11, 4, colors.gold);
+      drawStar(251, 656, 9, 3.5, colors.frame);
+      drawStar(947, 685, 12, 4, colors.frame);
+      context.restore();
+
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      const title = currentText("cardTitle");
+      context.fillStyle = colors.ink;
+      let titleSize = 76;
+      context.font = fontString(titleSize, 600);
+      while (context.measureText(title).width > 1020 && titleSize > 46) {
+        titleSize -= 2;
+        context.font = fontString(titleSize, 600);
+      }
+      context.fillText(title, 600, 700);
+
+      const recipient = elements.recipient.value.trim();
+      const showRecipient = elements.includeRecipient.checked && recipient.length > 0;
+      if (showRecipient) {
+        const recipientPrefix = currentText("recipientPrefix");
+        const prefixFont = '600 28px "Avenir Next", "Segoe UI", sans-serif';
+        const nameGap = 14;
+        context.font = prefixFont;
+        const prefixWidth = context.measureText(recipientPrefix).width;
+        let recipientSize = 42;
+        context.font = fontString(recipientSize, 600, fontStyle === "hand");
+        while (prefixWidth + nameGap + context.measureText(recipient).width > 1020 && recipientSize > 24) {
+          recipientSize -= 2;
+          context.font = fontString(recipientSize, 600, fontStyle === "hand");
+        }
+        const nameWidth = context.measureText(recipient).width;
+        const lineStart = (width - prefixWidth - nameGap - nameWidth) / 2;
+        context.textAlign = "left";
+        context.fillStyle = colors.muted;
+        context.font = prefixFont;
+        context.fillText(recipientPrefix, lineStart, 800);
+        context.fillStyle = colors.recipient;
+        context.font = fontString(recipientSize, 600, fontStyle === "hand");
+        context.fillText(recipient, lineStart + prefixWidth + nameGap, 800);
+        context.textAlign = "center";
+
+        context.beginPath();
+        context.moveTo(520, 855);
+        context.lineTo(680, 855);
+        context.strokeStyle = colors.frame;
+        context.globalAlpha = .7;
+        context.lineWidth = 2;
+        context.stroke();
+        context.globalAlpha = 1;
+        drawStar(600, 855, 8, 3.5, colors.gold);
+      }
+
+      const message = cardMessage();
+      let fontSize = 38;
+      const messageTop = showRecipient ? 900 : 805;
+      let lineHeight = fontSize * 1.3;
+      let lines = wrapMessage(message, 1020, fontSize);
+      while (fontSize > 16) {
+        const lastLineBottom = messageTop + lineHeight * Math.max(0, lines.length - 1) + fontSize * .75;
+        if (lastLineBottom <= 1038) break;
+        fontSize -= 2;
+        lineHeight = fontSize * 1.3;
+        lines = wrapMessage(message, 1020, fontSize);
+      }
+      context.font = fontString(fontSize);
+      context.fillStyle = colors.muted;
+      lines.forEach((line, index) => {
+        context.fillText(line, 600, messageTop + index * lineHeight);
+      });
+
+      const sender = elements.sender.value.trim();
+      if (elements.includeSender.checked && sender) {
+        context.font = fontString(25, 500, fontStyle === "hand");
+        context.fillStyle = colors.ink;
+        context.textAlign = "right";
+        context.fillText(`${currentText("fromLabel")}  ${sender}`, 1040, 1070);
+      }
+      elements.card.setAttribute("aria-label", `${title}: ${message}`);
+    }
+
+    function setLanguage(nextLanguage, useDefaults = true) {
+      language = nextLanguage;
+      document.documentElement.lang = language;
+      document.title = currentText("brandName");
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.dataset.i18n;
+        if (translations[language][key]) node.textContent = translations[language][key];
+      });
+      elements.message.placeholder = currentText("defaultMessage").replaceAll("\\n", "\n");
+      elements.recipient.placeholder = currentText("defaultRecipient");
+      elements.sender.placeholder = currentText("defaultSender");
+      if (useDefaults) {
+        elements.message.value = currentText("defaultMessage").replaceAll("\\n", "\n");
+        elements.recipient.value = "";
+        elements.sender.value = "";
+      }
+      renderCard();
+    }
+
+    function restoreFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const selectedLanguage = params.get("lang");
+      elements.language.value = translations[selectedLanguage] ? selectedLanguage : "ko";
+      setLanguage(elements.language.value);
+      elements.includeRecipient.checked = params.get("showTo") !== "0";
+      elements.includeSender.checked = params.get("showFrom") !== "0";
+      if (params.has("message")) elements.message.value = params.get("message");
+      if (params.has("to")) elements.recipient.value = params.get("to");
+      if (params.has("from")) elements.sender.value = params.get("from");
+      const selectedTheme = params.get("theme");
+      if (["tree", "snow", "heart"].includes(selectedTheme)) setTheme(selectedTheme);
+      const selectedFont = params.get("font");
+      if (["classic", "round", "hand"].includes(selectedFont)) setFont(selectedFont);
+      renderCard();
+    }
+
+    function setTheme(nextTheme) {
+      theme = nextTheme;
+      document.querySelectorAll(".theme").forEach((button) => {
+        const active = button.dataset.theme === theme;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      renderCard();
+    }
+
+    function setFont(nextFont) {
+      fontStyle = nextFont;
+      document.querySelectorAll(".font-option").forEach((button) => {
+        const active = button.dataset.font === fontStyle;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      renderCard();
+    }
+
+    function cardUrl() {
+      const url = new URL(location.href);
+      url.search = "";
+      url.hash = "";
+      url.searchParams.set("lang", language);
+      url.searchParams.set("theme", theme);
+      url.searchParams.set("font", fontStyle);
+      url.searchParams.set("message", cardMessage());
+      if (elements.includeRecipient.checked && elements.recipient.value.trim()) url.searchParams.set("to", elements.recipient.value.trim());
+      if (elements.includeSender.checked && elements.sender.value.trim()) url.searchParams.set("from", elements.sender.value.trim());
+      if (!elements.includeRecipient.checked) url.searchParams.set("showTo", "0");
+      if (!elements.includeSender.checked) url.searchParams.set("showFrom", "0");
+      return url.toString();
+    }
+
+    function showToast(message) {
+      elements.toast.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { elements.toast.textContent = ""; }, 3200);
+    }
+
+    function imageBlob() {
+      return new Promise((resolve, reject) => {
+        elements.card.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("Card image export failed"));
+        }, "image/png");
+      });
+    }
+
+    async function saveImage() {
+      try {
+        const blob = await imageBlob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = "little-noel-christmas-card.png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      } catch {
+        showToast(currentText("downloadError"));
+      }
+    }
+
+    async function copyCardLink() {
+      const url = cardUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(currentText("copied"));
+      } catch {
+        const input = document.createElement("textarea");
+        input.value = url;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.append(input);
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        showToast(copied ? currentText("copied") : currentText("copyFail"));
+      }
+    }
+
+    elements.language.addEventListener("change", (event) => {
+      setLanguage(event.target.value);
+      elements.toast.textContent = "";
+    });
+    [elements.message, elements.recipient, elements.sender].forEach((input) => {
+      input.addEventListener("input", renderCard);
+    });
+    [elements.includeRecipient, elements.includeSender].forEach((input) => {
+      input.addEventListener("change", renderCard);
+    });
+    document.querySelectorAll(".theme").forEach((button) => {
+      button.addEventListener("click", () => setTheme(button.dataset.theme));
+    });
+    document.querySelectorAll(".font-option").forEach((button) => {
+      button.addEventListener("click", () => setFont(button.dataset.font));
+    });
+    document.getElementById("downloadButton").addEventListener("click", saveImage);
+    document.getElementById("copyButton").addEventListener("click", copyCardLink);
+    document.getElementById("shareButton").addEventListener("click", async () => {
+      try {
+        if (navigator.share && navigator.canShare) {
+          const blob = await imageBlob();
+          const file = new File([blob], "little-noel-christmas-card.png", { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: currentText("shareTitle"), text: currentText("shareText") });
+            return;
+          }
+        }
+        if (navigator.share) {
+          await navigator.share({ title: currentText("shareTitle"), text: currentText("shareText"), url: cardUrl() });
+        } else {
+          await copyCardLink();
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") showToast(currentText("downloadError"));
+      }
+    });
+
+    restoreFromUrl();
+  </script>
+</body>
+</html>
